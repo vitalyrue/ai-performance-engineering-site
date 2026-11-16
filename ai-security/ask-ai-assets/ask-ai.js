@@ -109,6 +109,7 @@
                 { heading: "Selected passage", context: "selected_passage" },
                 { heading: "Paragraph", context: "paragraph", omitWhenEmpty: true },
                 { heading: "Page", context: "page_url" },
+                { heading: "Section ID", context: "section_id", omitWhenEmpty: true },
                 { heading: "Book", context: "book" },
                 { heading: "Chapter", context: "chapter" },
                 { heading: "Section", context: "section" },
@@ -133,7 +134,8 @@
       const flow = await loadReportFlow();
       const opened = flow.open({ context: {
         selected_passage: passage.selection, page_url: passage.url, book: passage.book,
-        chapter: passage.chapter, section: passage.section, paragraph: passage.paragraph,
+        chapter: passage.chapter, section: passage.section, section_id: passage.sectionId,
+        paragraph: passage.paragraph,
         version: passage.version,
       } });
       // Quarto checks document.activeElement on keyup. Shadow DOM makes the
@@ -167,7 +169,8 @@
           for (const [label, value, className] of [
             ["Selected text", passage.selection.length > 160 ? `${passage.selection.slice(0, 160).trimEnd()}… (full selection sent)` : passage.selection, "book-report-excerpt"],
             ["Book", passage.book], ["Chapter", passage.chapter],
-            ["Section", passage.section], ["Paragraph", passage.paragraph],
+            ["Section", passage.section], ["Section ID", passage.sectionId],
+            ["Paragraph", passage.paragraph],
             ["Page", passage.url], ["Version", passage.version],
           ]) {
             if (!value) continue;
@@ -277,6 +280,7 @@
       chapter: normalize(chapterHeading?.textContent || document.title).slice(0, 200),
       section: normalize(sectionHeading?.textContent || chapterHeading?.textContent || "").slice(0, 300),
       paragraph: paragraphLocation,
+      sectionId: section === main ? "" : section.id,
       version: (config.version || normalize(document.querySelector(".book-release-meta")?.textContent || "")).slice(0, 100),
       url: locationURL(section.id),
     };
